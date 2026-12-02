@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Educação Sexual nas Escolas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      /* Degradê diagonal fiel à imagem de referência */
+      background: linear-gradient(125deg, #f8d2df 0%, #f4a4d6 32%, #7c38a8 65%, #161844 100%);
+      background-attachment: fixed;
+      color: #0b0b0b;
+      padding: 36px 24px 96px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Título superior */
+    .top-title {
+      text-align: center;
+      font-size: clamp(1.15rem, 2.5vw, 1.85rem);
+      font-weight: 900;
+      color: #0b0b0b;
+      letter-spacing: -0.01em;
+      margin-bottom: 18px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* Balão de explosão em SVG */
+    .burst-wrapper {
+      position: relative;
+      max-width: 780px;
+      margin: 0 auto 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .burst-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.22));
+    }
+
+    .burst-text {
+      position: absolute;
+      width: 66%;
+      text-align: center;
+      font-size: clamp(1.05rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      line-height: 1.24;
+      color: #ffe055;
+      -webkit-text-stroke: 1.2px #1a1400;
+      text-shadow: 2px 2px 0 #1a1400, -1px -1px 0 #1a1400, 1px -1px 0 #1a1400, -1px 1px 0 #1a1400;
+      pointer-events: none;
+    }
+
+    /* Grade dos quadradinhos */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+      }
+    }
+
+    /* Estrutura do Card com efeito 3D ao clicar */
+    .card {
+      perspective: 1000px;
+      height: 365px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      background-color: #d9b54a;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 20px 14px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover .card-face {
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Frente do quadradinho */
+    .card-front-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #0b0b0b;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .card-divider {
+      width: 100%;
+      border: none;
+      border-top: 2px solid rgba(58, 43, 6, 0.55);
+      margin: 12px 0 6px;
+    }
+
+    .card-question-mark {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #111;
+      text-shadow: 1.5px 1.5px 0 #ffffff;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .card-question-mark {
+      transform: scale(1.18);
+    }
+
+    /* Verso do quadradinho (Resposta) */
+    .card-back {
+      transform: rotateY(180deg);
+      background-color: #f6e39c;
+      border: 3px solid #967213;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 18px 18px 14px;
+    }
+
+    .card-back-badge {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: #967213;
+      color: #fff;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-back-text {
+      font-size: 0.91rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #161204;
+      margin: auto 0;
+      overflow-y: auto;
+    }
+
+    .card-back-hint {
+      font-size: 0.75rem;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #5e4709;
+      flex-shrink: 0;
+    }
+
+    /* Separador de rolagem */
+    .scroll-section-header {
+      text-align: center;
+      margin: 52px auto 32px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .scroll-section-header p {
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: rgba(15, 16, 48, 0.45);
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Seção inferior: Gravidez, Puberdade e ISTs */
+    .topics-section {
+      max-width: 1020px;
+      margin: 64px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .topics-section {
+        grid-template-columns: 1fr;
+        max-width: 540px;
+      }
+    }
+
+    .topic-box {
+      background-color: #f6e39c;
+      border: 3px solid #967213;
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.25s ease;
+    }
+
+    .topic-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .topic-box:hover {
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42);
+    }
+
+    .topic-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #161204;
+      margin-bottom: 14px;
+    }
+
+    .topic-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background-color: #d9b54a;
+      border: 2.5px solid #8c6914;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+      color: #161204;
+    }
+
+    .topic-icon svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .topic-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #161204;
+    }
+
+    /* Bloco de Conclusão */
+    .conclusion-box {
+      max-width: 1020px;
+      margin: 52px auto 0;
+      background-color: #d9b54a;
+      border: 3px solid #8c6914;
+      border-radius: 24px;
+      padding: 32px 34px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .conclusion-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .conclusion-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #161204;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .conclusion-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.52;
+      color: #110d02;
+    }
+
+    /* Créditos fixos no canto inferior direito */
+    .credits-fixed {
+      position: fixed;
+      bottom: 14px;
+      right: 18px;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(15, 16, 48, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      z-index: 999;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* EASTER EGG: Abismo longo de scroll + personagem lá embaixo */
+    .easter-egg-abyss {
+      margin-top: 3200px; /* Obriga a pessoa a scrollar MUITO para achar */
+      padding: 60px 20px 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .easter-egg-bubble {
+      max-width: 480px;
+      background: #ffffff;
+      color: #111111;
+      border: 3px solid #161844;
+      border-radius: 22px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.45;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      position: relative;
+      opacity: 0;
+      transform: translateY(14px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .easter-egg-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 14px 14px 0;
+      border-style: solid;
+      border-color: #161844 transparent transparent;
+    }
+
+    .easter-egg-bubble.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .easter-egg-character {
+      width: 170px;
+      height: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+      transition: transform 0.25s ease;
+      animation: floatSad 3.2s ease-in-out infinite;
+    }
+
+    .easter-egg-character:hover {
+      transform: scale(1.08);
+    }
+
+    @keyframes floatSad {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Frase do topo igual à imagem -->
+    <h1 class="top-title">
+      muitas escolas e pais acham ruim "Educação Sexual" como tema de aprendizado..
+    </h1>
+
+    <!-- Balão de explosão central -->
+    <div class="burst-wrapper">
+      <svg class="burst-svg" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path
+          d="M 180,68 L 235,34 L 252,66 L 295,22 L 315,60 L 355,16 L 372,58 L 415,18 L 428,60 L 478,24 L 485,66 L 548,36 L 542,74 L 635,54 L 610,94 L 745,88 L 675,130 L 785,155 L 685,182 L 770,222 L 642,216 L 690,262 L 568,236 L 592,284 L 495,248 L 498,298 L 430,256 L 415,304 L 365,258 L 335,302 L 302,256 L 252,296 L 242,248 L 165,280 L 185,232 L 75,245 L 145,198 L 28,185 L 138,155 L 25,122 L 152,110 L 82,66 Z"
+          fill="#ffe055"
+          stroke="#8c6914"
+          stroke-width="8"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div class="burst-text">
+        Por que as escolas ensinam educação sexual? Por que é importante aprender sobre?
+      </div>
+    </div>
+
+    <!-- Primeira fileira de quadradinhos -->
+    <section class="cards-grid" id="top-grid">
+      <!-- Card 1 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Pais acham que ensinar sobre sexualidade é um papel deles, não da escola.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">Na prática</span>
+            <p class="card-back-text">
+              Muitos alunos não tem esse espaço para conversa em casa, e alguns pais também evitam por falta de informação. A escola serve para explicar isso com dados científicos, matérias que comprovam e da ao estudante esse ambiente confortável para conversar sobre.
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Muitos pais acreditam que falar sobre o assunto pode despertar o desejo sexual mais cedo nos jovens, e incentivá-los a começarem antes.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">O objetivo real</span>
+            <p class="card-back-text">
+              A educação sexual não ensina como fazer sexo nem promove a erotização. Ao invés disso, ela oferece informações confiáveis sobre o corpo, emoções e limites, e também os conscientiza sobre a pornografia, a indústria e a masturbação, que é o que muitas vezes acaba realmente despertando o desejo nos estudantes. O objetivo real é deixar os jovens bem informados, para que tomem boas decisões no futuro.
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Pais creem que não ajuda os filhos a se defenderem se enfrentarem alguma situação de abuso ou assédio.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">Proteção</span>
+            <p class="card-back-text">
+              Muito pelo contrário, se ensinado desde pequeno quais são as partes do seu corpo, seus nomes (quando mais velho, também aprender sobre como funciona o corpo), ajuda os estudantes a conseguirem identificar possíveis situações e denunciar.
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Indicador para descer a tela -->
+    <div class="scroll-section-header">
+      <p>↓ Desça a tela para ver mais ↓</p>
+    </div>
+
+    <!-- Segunda fileira de quadradinhos (aparece ao descer a tela) -->
+    <section class="cards-grid" id="bottom-grid">
+      <!-- Card 4 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Alguns acham que o tema não está previsto nos currículos escolares brasileiros.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">Currículo</span>
+            <p class="card-back-text">
+              Na verdade, está sim! A BNCC (Base Nacional Comum Curricular) inclui o estado do corpo humano, puberdade, métodos contraceptivos e prevenção de ISTs nas aulas de Ciência.
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 5 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Pais interpretam educação sexual como adultização dos alunos.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">Por faixa etária</span>
+            <p class="card-back-text">
+              O conteúdo que você aprende respeita cada idade. Quando criança, os educadores focam nos limites e entender quais são as partes de seu corpo. Para adolescentes, ensina sobre a puberdade, reprodução e prevenção de infecções sexualmente transmissíveis, apenas explicando como funciona e conscientizando os alunos, sem incentivá-los a nada explícito!
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 6 -->
+      <article class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-inner">
+          <div class="card-face">
+            <p class="card-front-text">
+              Escolas não ensinam por falta de profissionais.
+            </p>
+            <div>
+              <hr class="card-divider">
+              <div class="card-question-mark">?</div>
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <span class="card-back-badge">Formação</span>
+            <p class="card-back-text">
+              Infelizmente, a falta de profissionais realmente é algo que acontece. Porém, exatamente por isso, é essencial investirmos em formações na área e parcerias com área da saúde. Além disso, os professores podem sim ser quem os estudantes podem procurar quando surgir alguma dúvida, pois todos estão ali como educadores e não vão incentivar nada errado aos estudantes.
+            </p>
+            <span class="card-back-hint">Clique para voltar</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Seção: GRAVIDEZ, PUBERDADE e ISTs -->
+    <section class="topics-section">
+      <!-- Bloco 1: GRAVIDEZ -->
+      <article class="topic-box">
+        <h2 class="topic-title">GRAVIDEZ</h2>
+        <div class="topic-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="4.5" r="2.2" />
+            <path d="M9 9.5c-1.5 1-2 3.2-2 5.5v6h4v-4.5c2.8 0 4.5-1.8 4.5-4.2 0-2.1-1.5-3.8-3.5-3.8H9z" />
+            <path d="M12.3 12.2c.4-.4 1-.4 1.4 0 .4.4.4 1 0 1.4l-.7.7-.7-.7c-.4-.4-.4-1 0-1.4z" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <p class="topic-text">
+          A grávidez é o período em que um ou mais embriões ou fetos se desenvolvem no útero após a fecundação de um óvulo por um espermatozóide. Isso acontece quando há penetração durante uma relação sexual, e normalmente, a vida sexual das pessoas começa na adolescência, então é importante aprenderem sobre como previnir alguma possível gravidez na adolescência, melhores métodos contraceptivos para isso e como utiliza-los, para que, quando começarem suas vidas sexuais, não haja nenhum imprevisto.
+        </p>
+      </article>
+
+      <!-- Bloco 2: PUBERDADE -->
+      <article class="topic-box">
+        <h2 class="topic-title">PUBERDADE</h2>
+        <div class="topic-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21V9" />
+            <path d="M12 14c-4.5 0-7-2.5-7-6 3.5 0 6.2 1.8 7 6z" />
+            <path d="M12 11c4.5 0 7-2.5 7-6-3.5 0-6.2 1.8-7 6z" />
+            <path d="M8 21h8" />
+          </svg>
+        </div>
+        <p class="topic-text">
+          A puberdade é o processo de mudanças físicas e hormonais que transforma o corpo da infância para a maturidade sexual e reprodutiva. Esse processo começa justamente na pré-adolescência/adolescência, então é muito importante que os jovens entendam as mudanças que estão acontecendo em seus corpos, é importante que aprendam o crescimento de suas partes íntimas, crescimento de pelos, é importante que os meninos aprendam sobre como funciona a criação de espermatozóides e as meninas o ciclo menstrual (e que troquem entre si esses conhecimentos), para que saibam como cuidar de si mesmos e entendam suas mudanças.
+        </p>
+      </article>
+
+      <!-- Bloco 3: ISTs -->
+      <article class="topic-box">
+        <h2 class="topic-title">ISTs</h2>
+        <div class="topic-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M12 8v6" />
+            <path d="M9 11h6" />
+          </svg>
+        </div>
+        <p class="topic-text">
+          As ISTs (Infecções Sexualmente Transmissíveis), são infecções causadas por vírus, bactérias e outros microrganismos durante o contato sexual, seja no sexo vaginal, oral ou anal. Como dito anteriormente, a vida sexual de boa parte das pessoas começa na adolescência, então é de extrema importância que eles saibam o que são as ISTs, o que causam e como se previnir. É importante que eles saibam como cada uma funciona e se transmite, saibam como usar o único método contraceptivo que as previne (camisinha) e saibam o porque é importante se testar frequentemente no futuro.
+        </p>
+      </article>
+    </section>
+
+    <!-- Bloco Final: Conclusão -->
+    <section class="conclusion-box">
+      <h2 class="conclusion-title">Conclusão</h2>
+      <p class="conclusion-text">
+        No fim, concluímos que, a educação sexual nas escolas é essencial pois, os alunos estão crescendo, e com a puberdade, seus corpos estão mudando, e é necessário que entendam como essas mudanças funcionam e como cuidar. Além disso, nas futuras vidas sexuais deles, é importante que eles saibam como previnir infecções e alguma possível gravidez. A educação sexual na escola também serve como uma maneira dos estudantes poderem conversar sobre curiosidades e assuntos que muitos não tem espaço pra falar sobre, e os conscientiza sobre o funcionamento do sistema reprodutivo masculino e feminino.
+      </p>
+    </section>
+
+    <!-- Easter Egg bem lá no fundo da página -->
+    <section class="easter-egg-abyss">
+      <div class="easter-egg-bubble" id="easter-egg-speech">
+        "Eu sou o Esperma Remanescente Games! Você me esqueceu, e eu estou aqui embaixo, enquanto todos os outros foram embora..."
+      </div>
+      <img
+        src="1000524950.png"
+        alt="Esperma Remanescente Games"
+        class="easter-egg-character"
+        onclick="document.getElementById('easter-egg-speech').classList.toggle('active')"
+      />
+    </section>
+  </main>
+
+  <!-- Créditos fixos no canto inferior direito -->
+  <footer class="credits-fixed">
+    por: Heitor Cury, Mateus Matias e Joaquim Pacheco (G8B)
+  </footer>
+
+  <script>
+    // Animação suave conforme o usuário desce a tela (scroll)
+    const animatedItems = document.querySelectorAll('.card, .topic-box, .conclusion-box');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 90);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.15
+    });
+
+    animatedItems.forEach((item) => observer.observe(item));
+  </script>
+</body>
+</html>
