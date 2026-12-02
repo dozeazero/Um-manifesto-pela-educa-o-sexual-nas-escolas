@@ -66,7 +66,7 @@
     .burst-wrapper {
       position: relative;
       max-width: 780px;
-      margin: 0 auto 36px;
+      margin: 0 auto 16px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -90,6 +90,43 @@
       -webkit-text-stroke: 1.2px #1a1400;
       text-shadow: 2px 2px 0 #1a1400, -1px -1px 0 #1a1400, 1px -1px 0 #1a1400, -1px 1px 0 #1a1400;
       pointer-events: none;
+    }
+
+    /* Link e legenda do debate logo abaixo do balão */
+    .debate-link-box {
+      max-width: 760px;
+      margin: 0 auto 38px;
+      text-align: center;
+      background: rgba(15, 16, 48, 0.45);
+      border: 1.5px solid rgba(255, 224, 85, 0.45);
+      border-radius: 18px;
+      padding: 14px 20px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .debate-link {
+      display: inline-block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffe055;
+      text-decoration: underline;
+      word-break: break-all;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .debate-link:hover {
+      color: #ffffff;
+    }
+
+    .debate-caption {
+      margin-top: 6px;
+      font-style: italic;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
     }
 
     /* Grade dos quadradinhos */
@@ -570,6 +607,19 @@
       <div class="burst-text">
         Por que as escolas ensinam educação sexual? Por que é importante aprender sobre?
       </div>
+    </div>
+
+    <!-- Link e legenda logo abaixo do balão -->
+    <div class="debate-link-box">
+      <a
+        href="https://cbn.globo.com/coberturas/eleicoes-2026/entrevista/2026/08/31/50-debates-para-o-brasil-educacao-sexual-nas-escolas-e-protecao-contra-abusos-ou-interferencia-no-papel-das-familias.ghtml"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="debate-link"
+      >
+        https://cbn.globo.com/coberturas/eleicoes-2026/entrevista/2026/08/31/50-debates-para-o-brasil-educacao-sexual-nas-escolas-e-protecao-contra-abusos-ou-interferencia-no-papel-das-familias.ghtml
+      </a>
+      <p class="debate-caption">debate sobre a educação sexual nas escolas</p>
     </div>
 
     <!-- Primeira fileira de quadradinhos -->
